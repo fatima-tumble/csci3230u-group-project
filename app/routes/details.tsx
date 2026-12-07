@@ -88,30 +88,28 @@ function PlaceImage({ alt, src }: GalleryImageProps) {
     />
 }
 
-async function getApiDetails(placeName: String) {
-    // Fetch data via opentstreetmap nominatim
-    let placeLocation = await fetch(`https://nominatim.openstreetmap.org/search?q=${placeName}&format=jsonv2`, {
-        method: "GET",
-        headers: {
-            "Content-Type": "application/json"
+async function sharePlace(place: PlaceData) {
+    const url = new URL(`/places/${place.xid}`, window.location.origin).toString();
+
+    if (navigator.share) {
+        try {
+            await navigator.share({
+                title: place.name,
+                text: `Place details about ${place.name}`,
+                url: url
+            })
         }
-    })
-
-    let placeLocationData = (await placeLocation.json())[0]
-    let placeLat = placeLocationData.lat
-    let placeLon = placeLocationData.lon
-
-    // Fetch data via opentripmap data
-    let placeData = await fetch(`https://api.opentripmap.com/0.1/en/places/autosuggest?name=${placeName}&radius=10&lon=${placeLon}&lat=${placeLat}&apikey=${API_KEY}`, {
-        method: "GET",
-        headers: {
-            "Content-Type": "application/json"
+        catch (error) {}
+    }
+    else {
+        try {
+            await navigator.clipboard.writeText(url)
+            alert("Copied URL")
         }
-    })
-
-    placeData = await placeData.json()
-    console.log(placeData)
-    return placeData
+        catch (error) {
+            window.prompt(`Copy this link:`, url)
+        }
+    }
 }
 
 export default function Details() {
@@ -198,22 +196,29 @@ export default function Details() {
                     {address && (
                         <p className="mt-2 text-stone-600"><span aria-hidden="true">📍 </span>{address}</p>
                     )}
-                    <LogVisitButton place={{ xid: place.xid, name: place.name, image: place.preview?.source }} />
+                    <ul className="mt-4 flex flex-row flex-wrap gap-2">
+                        <LogVisitButton place={{ xid: place.xid, name: place.name, image: place.preview?.source }} />
+                        <button
+                            type="button"
+                            className="inline-flex items-center justify-center gap-2 rounded-full border-2 px-5 py-2 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand bg-brand-dark text-white hover:bg-brand-dark/90 border-brand-dark "
+                            onClick={() => openDirections(place)}
+                        >
+                        🗺️ Directions
+                        </button>
+                        <button
+                            type="button"
+                            className="inline-flex items-center justify-center gap-2 rounded-full border-2 px-5 py-2 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand bg-brand-dark text-white hover:bg-brand-dark/90 border-brand-dark "
+                            onClick={() => sharePlace(place)}
+                        >
+                        🔗 Share
+                        </button>
+                    </ul>
                     <section className="mt-6">
                         <h2 className="text-xl font-bold">Tags</h2>
                         <ul aria-label="Tags" className="mt-2 flex flex-row flex-wrap gap-2">
                             {tags.map((tag, index) => <li key={index}><Tag>{tag}</Tag></li>)}
                         </ul>
                     </section>
-                    <ul className="mt-4 flex flex-row flex-wrap gap-2">
-                        <button
-                            type="button"
-                            className="inline-flex items-center justify-center rounded-md border py-2 px-5 text-xs font-medium cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                            onClick={() => openDirections(place)}
-                        >
-                        Directions
-                        </button>
-                    </ul>
                     <section className="mt-8">
                         <h2 className="text-xl font-bold">About</h2>
                         <p className="mt-2 leading-relaxed text-stone-700">

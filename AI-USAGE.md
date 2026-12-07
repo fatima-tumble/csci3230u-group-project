@@ -130,4 +130,24 @@ is logged below.
   },
   ```
 
+- ### #6 - Share API information and sample code
+- **Date:** 2026-12-07
+- **Member:** Brian Chan
+- **Tool / model:** ChatGPT (free)
+- **Files:** `src/routes/details.tsx`
+- **Prompt (verbatim):**
+
+  ```
+  How do I use web share API
+  How do I fix 'error' is of type 'unknown'. TypeScript
+  ```
+
+- **What it produced & what I changed:** 
+  ```
+  It produced sample code for the Web Share API. I looked at it for a reference on how to use Web Share API and then used it as a reference to 
+  implement Web Share API for my own use with a button. I used it for a TypeScript error as well though I just removed the error in the catch
+  statement instead to reduce the hassle.
+  ```
+
+
 ---
