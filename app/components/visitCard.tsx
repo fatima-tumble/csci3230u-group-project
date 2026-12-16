@@ -61,6 +61,9 @@ export default function VisitCard({ visit, showAuthor = true, currentUsername, o
               posted <time dateTime={visit.created_at}>{timeAgo(visit.created_at)}</time>
               {visit.visibility === "public" ? <span> · Public</span> : <span> · Followers</span>}
             </p>
+            {visit.verified && (
+              <p className="mt-1 inline-block rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800">📍 Verified visit</p>
+            )}
           </div>
           <p className="shrink-0 rounded-full bg-accent px-3 py-1 text-sm font-bold text-stone-900">
             {visit.rating}<span className="font-normal">/10</span>
