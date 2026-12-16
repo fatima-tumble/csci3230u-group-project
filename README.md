@@ -4,6 +4,9 @@ Team Wander
 ## Live URL
 https://csci3230u-group-project-six.vercel.app/
 
+## Tiktok Style Video 
+https://youtube.com/shorts/KXE6kuPx0ls?feature=share
+
 ## Topic and Candidate API 
 We plan to build an application focusing on food spots such as restaurants, cafes, and fast food chains.
 
