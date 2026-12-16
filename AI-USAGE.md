@@ -149,5 +149,22 @@ is logged below.
   statement instead to reduce the hassle.
   ```
 
+- ### #7 - Geolocation Test Cases
+- **Date:** 2026-12-16
+- **Member:** Vincent Wong
+- **Tool / model:** ChatGPT (free)
+- **Files:** `app/hooks/useUserLocation.test.ts`
+- **Prompt (verbatim):**
+
+  ```
+  Can we work on some test cases for our M4 feature, geolocation?
+  ```
+
+- **What it produced & what I changed:** 
+  ```
+  It produced some ways that we can test out the geolocation such as what happens in the good and bad path, when it loads for too long and idles.
+  Ensuring that the coordinates are correct.
+  ```
+
 
 ---
