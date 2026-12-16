@@ -30,3 +30,13 @@ npm run dev
 ```
 
 The app runs on `http://localhost:5173`.
+
+## Sources 
+These sources were used for Milestone 4; further details can be found in `geolocation-research.md`
+1. **MDN - Geolocation API**: https://developer.mozilla.org/en-US/docs/Web/API/Geolocation_API
+
+2. **MDN - Geolocation: getCurrentPosition() method**: https://developer.mozilla.org/en-US/docs/Web/API/Geolocation/getCurrentPosition
+
+3. **MDN - Geolocation: watchPosition() method**: https://developer.mozilla.org/en-US/docs/Web/API/Geolocation/watchPosition
+
+4. **GeeksforGeeks - HTML Geolocation getCurrentPosition() Method**: https://www.geeksforgeeks.org/html/html-geolocation-getcurrentposition-method/
