@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canSeePosts, followStatusFrom, formatVisitDate, pluralize, timeAgo, todayISO, validateVisit } from "./social";
+import { CHECK_IN_RADIUS, canSeePosts, distanceInMeters, followStatusFrom, formatVisitDate, pluralize, timeAgo, todayISO, validateVisit } from "./social";
 
 const img = (size = 10) => new File([new Uint8Array(size)], "p.jpg", { type: "image/jpeg" });
 
@@ -72,5 +72,23 @@ describe("formatting", () => {
     expect(pluralize(1, "visit")).toBe("1 visit");
     expect(pluralize(3, "visit")).toBe("3 visits");
     expect(pluralize(0, "follower")).toBe("0 followers");
+  });
+});
+
+describe("distanceInMeters", () => {
+  it("is zero for the same spot", () => {
+    expect(distanceInMeters({ lat: 43.65, lon: -79.38 }, { lat: 43.65, lon: -79.38 })).toBe(0);
+  });
+
+  it("measures short distances in metres", () => {
+    const d = distanceInMeters({ lat: 43.6532, lon: -79.3832 }, { lat: 43.6542, lon: -79.3832 });
+    expect(d).toBeGreaterThan(105);
+    expect(d).toBeLessThan(118);
+  });
+
+  it("puts a nearby spot inside the check-in radius and a far one outside", () => {
+    const place = { lat: 43.6532, lon: -79.3832 };
+    expect(distanceInMeters({ lat: 43.6535, lon: -79.3832 }, place)).toBeLessThanOrEqual(CHECK_IN_RADIUS);
+    expect(distanceInMeters({ lat: 43.6629, lon: -79.3957 }, place)).toBeGreaterThan(CHECK_IN_RADIUS);
   });
 });

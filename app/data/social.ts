@@ -4,6 +4,7 @@ export const MAX_BLURB = 280;
 export const MAX_PHOTOS = 4;
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 export const PAGE_SIZE = 10;
+export const CHECK_IN_RADIUS = 150;
 
 export type PublicProfile = Pick<Profile, "username" | "display_name" | "avatar_url">
 export type Visibility = "followers" | "public"
@@ -19,6 +20,7 @@ export type Visit = {
   blurb: string | null
   photos: string[]
   visibility: Visibility
+  verified: boolean
   created_at: string
   author: PublicProfile | null
   companions: { profile: PublicProfile | null }[]
@@ -100,4 +102,14 @@ export function formatVisitDate(isoDate: string) {
 
 export function pluralize(count: number, singular: string, plural = `${singular}s`) {
   return `${count} ${count === 1 ? singular : plural}`;
+}
+
+export type Coordinates = { lat: number; lon: number }
+
+export function distanceInMeters(a: Coordinates, b: Coordinates) {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLon = toRad(b.lon - a.lon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 2 * 6371000 * Math.asin(Math.sqrt(h));
 }

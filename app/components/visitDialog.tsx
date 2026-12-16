@@ -6,10 +6,18 @@ import RatingInput from "./ratingInput";
 import Avatar from "./avatar";
 import { inputClasses } from "./formField";
 import { profileName } from "../data/profile";
-import { MAX_BLURB, MAX_PHOTOS, todayISO, validateVisit, type PublicProfile, type Visibility } from "../data/social";
+import { CHECK_IN_RADIUS, MAX_BLURB, MAX_PHOTOS, distanceInMeters, todayISO, validateVisit, type PublicProfile, type Visibility } from "../data/social";
 import { createVisit, fetchFollowing } from "../data/socialApi";
 
-export type VisitPlace = { xid: string; name: string; image?: string | null }
+export type VisitPlace = { xid: string; name: string; image?: string | null; lat?: number; lon?: number }
+
+type CheckIn = { status: "idle" | "checking" | "verified" | "failed"; message?: string }
+
+const geoErrors: Record<number, string> = {
+  1: "Location permission was denied.",
+  2: "Your location couldn't be found.",
+  3: "Finding your location took too long.",
+};
 
 type visitDialogProps = {
   place: VisitPlace
@@ -37,8 +45,10 @@ export default function VisitDialog({ place, open, onClose, onPosted }: visitDia
   const [errors, setErrors] = useState<ReturnType<typeof validateVisit>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [checkIn, setCheckIn] = useState<CheckIn>({ status: "idle" });
 
   const isPrivate = !!profile?.is_private;
+  const canCheckIn = place.lat !== undefined && place.lon !== undefined;
   const previews = useMemo(() => photos.map((f) => URL.createObjectURL(f)), [photos]);
   useEffect(() => () => previews.forEach((url) => URL.revokeObjectURL(url)), [previews]);
 
@@ -61,8 +71,33 @@ export default function VisitDialog({ place, open, onClose, onPosted }: visitDia
     setPeopleFilter("");
     setErrors({});
     setFormError(null);
+    setCheckIn({ status: "idle" });
     if (user) fetchFollowing(user.id).then(setFollowing).catch(() => setFollowing([]));
   }, [open, user?.id]);
+
+  function handleCheckIn() {
+    if (!canCheckIn) return;
+    if (!navigator.geolocation) {
+      setCheckIn({ status: "failed", message: "Your browser doesn't support location." });
+      return;
+    }
+    setCheckIn({ status: "checking" });
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const distance = distanceInMeters(
+          { lat: position.coords.latitude, lon: position.coords.longitude },
+          { lat: place.lat!, lon: place.lon! },
+        );
+        if (distance <= CHECK_IN_RADIUS) {
+          setCheckIn({ status: "verified" });
+        } else {
+          setCheckIn({ status: "failed", message: `You're about ${Math.round(distance)} m away. Get within ${CHECK_IN_RADIUS} m to check in.` });
+        }
+      },
+      (error) => setCheckIn({ status: "failed", message: geoErrors[error.code] ?? "Couldn't check your location." }),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
+    );
+  }
 
   const filteredPeople = following.filter((p) => {
     const q = peopleFilter.trim().toLowerCase();
@@ -96,6 +131,7 @@ export default function VisitDialog({ place, open, onClose, onPosted }: visitDia
         visitedOn,
         blurb,
         visibility: isPrivate ? "followers" : visibility,
+        verified: checkIn.status === "verified",
         photos,
         companionIds,
       });
@@ -122,6 +158,19 @@ export default function VisitDialog({ place, open, onClose, onPosted }: visitDia
             <span aria-hidden="true">×</span>
           </button>
         </div>
+
+        {canCheckIn && (
+          <div className="flex flex-col items-start gap-2">
+            {checkIn.status === "verified" ? (
+              <p role="status" className="text-sm font-semibold text-green-800">📍 Checked in. Your visit will be verified.</p>
+            ) : (
+              <Button variant="secondary" onClick={handleCheckIn} disabled={checkIn.status === "checking"}>
+                {checkIn.status === "checking" ? "Checking your location…" : "📍 Check in here"}
+              </Button>
+            )}
+            {checkIn.status === "failed" && <p role="alert" className="text-sm font-semibold text-red-700">{checkIn.message}</p>}
+          </div>
+        )}
 
         <RatingInput value={rating} onChange={setRating} error={errors.rating} />
 

@@ -17,6 +17,7 @@ const visit: Visit = {
   blurb: "great view, windy",
   photos: ["https://example.com/a.jpg"],
   visibility: "public",
+  verified: false,
   created_at: new Date().toISOString(),
   author: { username: "julian", display_name: "Julian", avatar_url: null },
   companions: [{ profile: { username: "vince", display_name: null, avatar_url: null } }],
@@ -34,6 +35,14 @@ describe("VisitCard", () => {
     expect(screen.getByText("great view, windy")).toBeTruthy();
     expect(screen.getByRole("img", { name: /Photo 1 from Julian's visit to CN Tower/ })).toBeTruthy();
     expect(screen.getByRole("link", { name: "@vince" }).getAttribute("href")).toBe("/u/vince");
+  });
+
+  it("shows a verified badge only for checked-in visits", () => {
+    const { unmount } = renderCard();
+    expect(screen.queryByText(/Verified visit/)).toBeNull();
+    unmount();
+    renderCard({ visit: { ...visit, verified: true } });
+    expect(screen.getByText(/Verified visit/)).toBeTruthy();
   });
 
   it("only lets the author delete, after confirming", async () => {
