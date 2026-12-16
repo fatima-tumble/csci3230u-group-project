@@ -144,6 +144,7 @@ export type NewVisit = {
   visitedOn: string
   blurb: string
   visibility: Visibility
+  verified: boolean
   photos: File[]
   companionIds: string[]
 }
@@ -173,6 +174,7 @@ export async function createVisit(userId: string, input: NewVisit): Promise<stri
       blurb: input.blurb.trim() || null,
       photos,
       visibility: input.visibility,
+      verified: input.verified,
     })
     .select("id")
     .single();

@@ -196,8 +196,15 @@ export default function Details() {
                     {address && (
                         <p className="mt-2 text-stone-600"><span aria-hidden="true">📍 </span>{address}</p>
                     )}
+                    <LogVisitButton place={{ xid: place.xid, name: place.name, image: place.preview?.source, lat: place.point?.lat, lon: place.point?.lon }} />
+                    <section className="mt-6">
+                        <h2 className="text-xl font-bold">Tags</h2>
+                        <ul aria-label="Tags" className="mt-2 flex flex-row flex-wrap gap-2">
+                            {tags.map((tag, index) => <li key={index}><Tag>{tag}</Tag></li>)}
+                        </ul>
+                    </section>
                     <ul className="mt-4 flex flex-row flex-wrap gap-2">
-                        <LogVisitButton place={{ xid: place.xid, name: place.name, image: place.preview?.source }} />
+                        <LogVisitButton place={{ xid: place.xid, name: place.name, image: place.preview?.source, lat: place.point?.lat, lon: place.point?.lon}} />
                         <button
                             type="button"
                             className="inline-flex items-center justify-center gap-2 rounded-full border-2 px-5 py-2 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand bg-brand-dark text-white hover:bg-brand-dark/90 border-brand-dark "
